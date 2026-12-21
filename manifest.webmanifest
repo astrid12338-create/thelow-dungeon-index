@@ -1,0 +1,8 @@
+{
+  "name": "TheLow Dungeon Index",
+  "short_name": "Dungeon Index",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f4",
+  "theme_color": "#17372b"
+}

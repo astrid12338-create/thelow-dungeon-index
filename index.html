@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TheLow Dungeon Index</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">THELOW COMMUNITY TOOL</p>
+      <h1>Dungeon Index</h1>
+    </div>
+    <button id="addButton" class="primary" type="button">ダンジョンを追加</button>
+  </header>
+
+  <main>
+    <section class="toolbar" aria-label="検索と絞り込み">
+      <label class="search">
+        <span>検索</span>
+        <input id="searchInput" type="search" placeholder="名前・場所・報酬・攻略メモ">
+      </label>
+      <label>
+        <span>難易度</span>
+        <select id="difficultyFilter">
+          <option value="">すべて</option>
+          <option>初級</option>
+          <option>中級</option>
+          <option>上級</option>
+          <option>最上級</option>
+          <option>不明</option>
+        </select>
+      </label>
+      <label>
+        <span>並び順</span>
+        <select id="sortSelect">
+          <option value="name">名前順</option>
+          <option value="level">推奨レベル順</option>
+          <option value="updated">更新順</option>
+        </select>
+      </label>
+      <label>
+        <span>現在地 X座標</span>
+        <input id="playerX" type="number" step="1" placeholder="例: -105">
+      </label>
+      <label>
+        <span>現在地 Z座標</span>
+        <input id="playerZ" type="number" step="1" placeholder="例: -769">
+      </label>
+      <button id="showCurrentLocation" class="secondary" type="button">公式マップで表示</button>
+      <button id="importWikiButton" class="secondary" type="button">Wiki一覧を反映</button>
+      <button id="exportDataButton" class="secondary" type="button">編集データを書出し</button>
+      <button id="importDataButton" class="secondary" type="button">編集データを読込</button>
+      <input id="importDataFile" type="file" accept="application/json,.json" hidden>
+    </section>
+
+    <section class="layout">
+      <div>
+        <div id="resultSummary" class="result-summary"></div>
+        <div id="dungeonList" class="cards"></div>
+      </div>
+      <aside class="map-panel">
+        <div class="map-header">
+          <div>
+            <p class="eyebrow">COORDINATE MAP</p>
+            <h2>公式 TheLOW Map</h2>
+          </div>
+          <button id="resetMapButton" class="text-button" type="button">リセット</button>
+        </div>
+        <div id="nearestTown" class="nearest-town">現在地を入力すると最寄りの街を表示します。</div>
+        <div class="map-stage">
+          <div id="mapDestination" class="map-destination">
+            <strong id="mapDestinationName">表示位置を選択してください</strong>
+            <span id="mapDestinationCoords">現在地: -105, 64, -769</span>
+          </div>
+          <iframe
+            id="thelowMap"
+            class="thelow-map"
+            title="TheLOW公式マップ"
+            src="https://thelow.eximradar.jp/?worldname=thelow&amp;mapname=Over%20World&amp;zoom=1&amp;x=-105&amp;y=64&amp;z=-769"
+            loading="lazy">
+          </iframe>
+          <div class="map-center-marker" aria-hidden="true"><span></span></div>
+          <div class="map-controls">
+            <button type="button" data-map-zoom="in" aria-label="拡大">＋</button>
+            <button type="button" data-map-zoom="out" aria-label="縮小">−</button>
+          </div>
+        </div>
+        <div id="map" class="map compact-map" aria-label="ダンジョン座標マップ"></div>
+        <p class="map-note">カードの座標を選ぶと公式マップの表示位置を移動します。</p>
+      </aside>
+    </section>
+  </main>
+
+  <dialog id="dungeonDialog">
+    <form id="dungeonForm">
+      <div class="dialog-header">
+        <h2 id="dialogTitle">ダンジョンを追加</h2>
+        <button id="closeDialogButton" class="icon-button" type="button" aria-label="閉じる">×</button>
+      </div>
+      <input id="dungeonId" type="hidden">
+      <div class="form-grid">
+        <label class="wide">ダンジョン名<input id="name" required></label>
+        <label>難易度
+          <select id="difficulty">
+            <option>不明</option>
+            <option>初級</option>
+            <option>中級</option>
+            <option>上級</option>
+            <option>最上級</option>
+          </select>
+        </label>
+        <label>推奨Lv<input id="level" type="number" min="1" max="999"></label>
+        <label>X座標<input id="x" type="number" step="1"></label>
+        <label>Y座標<input id="y" type="number" step="1"></label>
+        <label>Z座標<input id="z" type="number" step="1"></label>
+        <label class="wide">場所・入口<textarea id="location" rows="2"></textarea></label>
+        <label>最寄りの街<input id="nearestTownName" placeholder="例: ハルシオン"></label>
+        <label>街からの距離（ブロック）<input id="townDistance" type="number" min="0" step="1"></label>
+        <label>街の座標URL<input id="townMapUrl" type="url" placeholder="公式マップのURL"></label>
+        <label class="wide">ドロップ・報酬<textarea id="drops" rows="3"></textarea></label>
+        <label class="wide">攻略メモ<textarea id="strategy" rows="4"></textarea></label>
+        <label class="wide">情報源URL<input id="sourceUrl" type="url" placeholder="https://wikiwiki.jp/thelow/..."></label>
+      </div>
+      <div class="dialog-actions">
+        <button id="deleteButton" class="danger" type="button">削除</button>
+        <button class="primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="town-markers.js"></script>
+  <script src="wiki-dungeons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
